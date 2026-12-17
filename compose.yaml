@@ -1,0 +1,62 @@
+name: smart-university
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: smart_university_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smart_password}
+      POSTGRES_DB: ${POSTGRES_DB:-smart_university}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smart-university-api:2.0.0
+    container_name: smart_university_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-smart}:${POSTGRES_PASSWORD:-smart_password}@db:5432/${POSTGRES_DB:-smart_university}
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-please-use-a-long-random-string}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@university.edu}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      REQUIRE_AUTH_FOR_RESERVATIONS: ${REQUIRE_AUTH_FOR_RESERVATIONS:-false}
+      CAMPUS_UTC_OFFSET_HOURS: ${CAMPUS_UTC_OFFSET_HOURS:-5}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      REQUIRE_VICE_RECTOR_APPROVAL: ${REQUIRE_VICE_RECTOR_APPROVAL:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  postgres_data:

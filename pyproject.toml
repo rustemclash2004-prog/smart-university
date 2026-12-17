@@ -1,0 +1,37 @@
+[project]
+name = "smart-university-reservations"
+version = "2.0.0"
+description = "Система бронирования лабораторного оборудования (LabReserve)"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+# E501: длинные строки допустимы (HTML/CSS страницы документации, описания эндпоинтов)
+# B008: Depends()/Query() в значениях по умолчанию — штатный приём FastAPI
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["tests/", "migrations/"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = ["app/seed.py"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "migrations"]

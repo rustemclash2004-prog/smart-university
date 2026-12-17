@@ -1,0 +1,44 @@
+[
+  {
+    "hour_local": 9,
+    "duration": 2,
+    "expected": 201,
+    "rule": "обычное время"
+  },
+  {
+    "hour_local": 8,
+    "duration": 1,
+    "expected": 201,
+    "rule": "граница открытия (08:00)"
+  },
+  {
+    "hour_local": 19,
+    "duration": 1,
+    "expected": 201,
+    "rule": "граница закрытия (до 20:00)"
+  },
+  {
+    "hour_local": 7,
+    "duration": 2,
+    "expected": 400,
+    "rule": "раньше 08:00"
+  },
+  {
+    "hour_local": 19,
+    "duration": 2,
+    "expected": 400,
+    "rule": "заканчивается после 20:00"
+  },
+  {
+    "hour_local": 22,
+    "duration": 3,
+    "expected": 400,
+    "rule": "переход через полночь"
+  },
+  {
+    "hour_local": 10,
+    "duration": 0,
+    "expected": 400,
+    "rule": "нулевая длительность"
+  }
+]

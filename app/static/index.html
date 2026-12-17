@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бронирование оборудования · Smart University</title>
+<meta name="description" content="Бронируйте лабораторное оборудование университета за минуту: выберите прибор, свободное время и получите подтверждение.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#ffffff;--surface-2:#eef1f8;--text:#17203a;--muted:#5b6784;--border:#e0e5ef;
+  --primary:#4f46e5;--primary-600:#4338ca;--primary-weak:#eceeff;--on-primary:#ffffff;
+  --ok:#15803d;--ok-weak:#e6f6ec;--warn:#b45309;--warn-weak:#fff3dc;--bad:#b91c1c;--bad-weak:#fdecec;
+  --free:#34d399;--busy:#f87171;--pending:#fbbf24;--maint:#9ca3af;--sel:#4f46e5;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 10px 28px rgba(16,24,40,.07);--radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1324;--surface:#151d34;--surface-2:#1b2542;--text:#e8edf9;--muted:#9aa8c8;--border:#26324f;
+    --primary:#8b93ff;--primary-600:#a1a7ff;--primary-weak:#232b52;--on-primary:#0d1324;
+    --ok:#4ade80;--ok-weak:#12301f;--warn:#fbbf24;--warn-weak:#352a10;--bad:#f87171;--bad-weak:#381919;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:100}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+
+/* ---------- шапка ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;column-gap:16px;row-gap:0;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--primary),#06b6d4)}
+.brand b{display:block;line-height:1.1}.brand small{color:var(--muted);font-size:12px}
+nav{order:3;flex:1 1 100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+nav::-webkit-scrollbar{display:none}
+nav a{position:relative;white-space:nowrap;text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px}
+nav a:hover{background:var(--surface-2);color:var(--text)}
+nav a.active{background:var(--primary-weak);color:var(--primary)}
+.dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;margin-left:6px;background:var(--bad);color:#fff;font-size:12px;font-weight:700}
+#userbox{display:flex;align-items:center;gap:10px;margin-left:auto}
+.user-chip{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:14px}
+.user-chip small{color:var(--muted)}
+
+/* ---------- кнопки ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:12px;padding:10px 18px;font-weight:650;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--primary);color:var(--on-primary);box-shadow:0 6px 16px -6px var(--primary)}
+.btn.primary:hover:not([disabled]){background:var(--primary-600)}
+.btn.secondary{background:var(--surface);border-color:var(--border);color:var(--text)}
+.btn.secondary:hover{background:var(--surface-2)}
+.btn.ghost{background:transparent;color:var(--muted)}.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn.danger{background:var(--bad-weak);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+.btn.ok{background:var(--ok-weak);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.btn.big{padding:14px 26px;font-size:17px;border-radius:14px}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:10px}
+.icon-btn{border:0;background:transparent;width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:18px;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+
+/* ---------- блоки ---------- */
+main{padding-top:28px;padding-bottom:60px;min-height:70vh}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:0 0 6px}
+.muted{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.page-head p{margin:0}
+
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center;padding:34px;margin-bottom:26px;border-radius:24px;border:1px solid var(--border);
+  background:radial-gradient(600px 260px at 0% 0%,color-mix(in srgb,var(--primary) 16%,transparent),transparent 70%),radial-gradient(500px 240px at 100% 100%,rgba(6,182,212,.14),transparent 70%),var(--surface);box-shadow:var(--shadow)}
+.hero p.lead{font-size:1.1rem;color:var(--muted);margin:0 0 20px;max-width:46ch}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.steps{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.steps .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--primary-weak);color:var(--primary)}
+.steps b{display:block}.steps span{color:var(--muted);font-size:14.5px}
+
+.finder{display:grid;gap:14px;margin-bottom:22px}
+.finder .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field .label,label{font-weight:650;font-size:14.5px}
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea{
+  width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);min-height:46px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+.grow{flex:1;min-width:200px}.w-sm{width:170px}.w-xs{width:130px}
+.hint{font-size:13.5px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--primary) 45%,var(--border))}
+.card .top{display:flex;gap:14px;align-items:flex-start}
+.ico{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:var(--primary-weak)}
+.card h3{margin:0;font-size:1.08rem;line-height:1.25}
+.card .where{color:var(--muted);font-size:14px}
+.card .desc{color:var(--muted);font-size:14.5px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
+.badge.ok{background:var(--ok-weak);color:var(--ok)}.badge.warn{background:var(--warn-weak);color:var(--warn)}
+.badge.bad{background:var(--bad-weak);color:var(--bad)}.badge.gray{background:var(--surface-2);color:var(--muted)}
+
+.empty{text-align:center;padding:46px 20px;color:var(--muted)}
+.empty .big{font-size:48px;margin-bottom:6px}.empty h3{color:var(--text);margin:0 0 6px}
+.banner{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--primary-weak);color:var(--text);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.alert{border-radius:12px;padding:12px 14px;font-size:14.5px;margin:10px 0}
+.alert.bad{background:var(--bad-weak);color:var(--bad)}.alert.warn{background:var(--warn-weak);color:var(--warn)}.alert.ok{background:var(--ok-weak);color:var(--ok)}
+.skeleton{height:150px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---------- списки броней ---------- */
+.list{display:grid;gap:12px}
+.item{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.item .main{display:flex;gap:14px;align-items:center;min-width:240px;flex:1}
+.item .when{font-weight:700}.item .what{color:var(--muted);font-size:14.5px}
+.item .actions{display:flex;gap:8px;flex-wrap:wrap}
+.section-title{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:26px 0 10px}
+.note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--surface-2);margin-bottom:12px}
+
+/* ---------- модальное окно ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(8,12,24,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 14px}
+.modal{width:100%;max-width:600px;background:var(--surface);border-radius:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);padding:24px;animation:pop .18s ease-out}
+.modal.narrow{max-width:440px}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.modal-head h2{margin:0;font-size:1.3rem}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tabs{display:flex;background:var(--surface-2);border-radius:12px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:650;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:5px}
+.demo{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);align-items:center}
+.demo span{font-size:13px;color:var(--muted)}
+
+/* ---------- выбор времени ---------- */
+.timeline{position:relative;height:46px;border-radius:12px;background:color-mix(in srgb,var(--free) 30%,var(--surface-2));overflow:hidden;border:1px solid var(--border)}
+.timeline .seg{position:absolute;top:0;bottom:0}
+.timeline .seg.approved{background:var(--busy)}.timeline .seg.pending,.timeline .seg.admin_approved{background:var(--pending)}
+.timeline .seg.maintenance{background:repeating-linear-gradient(45deg,var(--maint),var(--maint) 6px,#b6bcc6 6px,#b6bcc6 12px)}
+.timeline .seg.sel{background:var(--sel);opacity:.92;border-left:2px solid #fff;border-right:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.ticks{position:relative;height:20px;margin-top:4px;font-size:12px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.summary{background:var(--primary-weak);border-radius:12px;padding:12px 14px;font-weight:600;min-height:48px;display:flex;align-items:center}
+.success{text-align:center;padding:10px 0}.success .big{font-size:58px}
+
+/* ---------- статистика и таблицы ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.9rem;letter-spacing:-.02em}.stat span{color:var(--muted);font-size:14px}
+.bar-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 3fr 130px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.bar-row:last-child{border-bottom:0}
+.meter{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),#06b6d4)}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+table.simple{width:100%;border-collapse:collapse}table.simple td,table.simple th{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;font-size:14.5px}
+
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(92vw,460px)}
+.toast{background:var(--text);color:var(--bg);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);animation:pop .2s;font-weight:600}
+.toast.bad{background:var(--bad);color:#fff}.toast.ok{background:var(--ok);color:#fff}
+.foot-note{color:var(--muted);font-size:13.5px;text-align:center;padding:10px 20px 40px}
+
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.flow .st{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:650;background:var(--surface-2);color:var(--muted)}
+.flow .st.done{background:var(--ok-weak);color:var(--ok)}.flow .st.wait{background:var(--warn-weak);color:var(--warn)}
+.flow .st.bad{background:var(--bad-weak);color:var(--bad)}.flow .st.skip{opacity:.8;text-decoration:line-through}
+.flow .arrow{color:var(--muted);font-size:13px}
+.reason{margin-top:6px;font-size:14px;color:var(--bad)}
+.resolution{margin-top:6px;font-size:14px;color:var(--ok)}
+.req-desc{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{resize:vertical;font-family:inherit}
+.lang{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;flex:none}
+.lang button{border:0;background:transparent;padding:5px 10px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.lang button:hover{color:var(--text)}
+.lang button.on{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding:22px}
+  .bar-row{grid-template-columns:1fr}
+  .cols2{grid-template-columns:1fr}
+  #userbox .user-chip{display:none}
+  .item .actions{width:100%}.item .actions .btn{flex:1}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .brand small{display:none}.logo{width:38px;height:38px}
+  #userbox .btn.primary{display:none}
+  .hero{padding:20px}.hero .cta .btn{flex:1}
+  .btn.big{padding:13px 18px}
+  .item .main{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+<header class="topbar"><div class="wrap bar">
+  <a class="brand" href="#/catalog"><span class="logo" aria-hidden="true">🎓</span><span><b>Smart University</b><small>Бронирование оборудования</small></span></a>
+  <nav id="nav" aria-label="Разделы"></nav>
+  <div id="userbox"></div>
+</div></header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<div class="foot-note" id="foot"></div>
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+/* ====================== утилиты ====================== */
+const $ = (s, r = document) => r.querySelector(s);
+const MONTHS = {
+  ru: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
+  kk: ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'],
+};
+const WD = {
+  ru: ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],
+  kk: ['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'],
+};
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLE = { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор', vice_rector: 'Проректор' };
+const ROLE_SHORT = { admin: 'Администратор', vice_rector: 'Проректор' };
+const RES_STATUS = {
+  pending:   ['Ждёт администратора', 'warn', '⏳'],
+  admin_approved: ['Ждёт проректора', 'warn', '🕐'],
+  approved:  ['Одобрено', 'ok', '✅'],
+  rejected:  ['Отклонено', 'bad', '❌'],
+  cancelled: ['Отменено', 'gray', '🚫'],
+};
+const REQ_ICON = { software_install: '💿', new_equipment: '🛒', repair: '🔧', access: '🔑', other: '📝' };
+const PRIORITY = { low: ['Низкий', 'gray'], normal: ['Обычный', 'gray'], high: ['Высокий', 'warn'], urgent: ['Срочно', 'bad'] };
+const REQ_STATUS = {
+  pending: ['Ждёт рассмотрения', 'warn', '⏳'], admin_approved: ['Ждёт проректора', 'warn', '🕐'], approved: ['Одобрено', 'ok', '✅'],
+  in_progress: ['В работе', 'ok', '🛠'], done: ['Выполнено', 'ok', '🎉'], rejected: ['Отклонено', 'bad', '❌'], cancelled: ['Отменено', 'gray', '🚫'],
+};
+const ICONS = [[/микроскоп/i,'🔬'],[/осциллограф/i,'📈'],[/лазер/i,'🔦'],[/спектр/i,'🌈'],[/центрифуг/i,'🌀'],
+  [/принтер/i,'🖨️'],[/робот|манипулятор/i,'🤖'],[/весы/i,'⚖️'],[/паяльн/i,'🔥'],[/компьютер|сервер/i,'💻'],[/камер/i,'📷'],[/дрон/i,'🚁']];
+const iconFor = name => (ICONS.find(([re]) => re.test(name)) || [0,'🧪'])[1];
+
+/* ====================== языки интерфейса (русский / казахский) ====================== */
+const LANGS = { ru: 'РУС', kk: 'ҚАЗ' };
+const TITLE_RU = document.title;
+const I18N = { dict: {}, patterns: [], ready: false };
+function initialLang() {
+  const saved = localStorage.getItem('su_lang');
+  if (saved === 'ru' || saved === 'kk') return saved;
+  return (navigator.language || '').toLowerCase().startsWith('kk') ? 'kk' : 'ru';
+}
+function buildPatterns(dict) {
+  const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return Object.keys(dict).filter(k => /\{\d+\}/.test(k)).sort((a, b) => b.length - a.length).map(k => ({
+    re: new RegExp('^' + reEsc(k).replace(/\\\{(\d+)\\\}/g, '([\\s\\S]+?)') + '$'),
+    value: dict[k],
+  }));
+}
+/* Перевод строки целиком: точное совпадение или шаблон с подстановками {0}, {1}. Нет в словаре — остаётся как есть. */
+function trStr(str) {
+  if (state.lang !== 'kk' || typeof str !== 'string') return str;
+  const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+  if (!core) return str;
+  const hit = I18N.dict[core];
+  if (hit !== undefined && !/\{\d+\}/.test(core)) return m[1] + hit + m[3];
+  for (const p of I18N.patterns) {
+    const r = core.match(p.re);
+    if (r) return m[1] + p.value.replace(/\{(\d+)\}/g, (_, i) => trStr(r[+i + 1] || '')) + m[3];
+  }
+  return str;
+}
+const tt = (ru, kk) => state.lang === 'kk' ? kk : ru;
+const locale = () => state.lang === 'kk' ? 'kk-KZ' : 'ru-RU';
+const TR_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+const OBS_OPTS = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS };
+const textRec = new WeakMap(), attrRec = new WeakMap();
+function trTextNode(node) {
+  const rec = textRec.get(node), cur = node.nodeValue;
+  const src = rec && cur === rec.out ? rec.src : cur;
+  const out = trStr(src);
+  if (out !== cur) node.nodeValue = out;
+  textRec.set(node, { src, out });
+}
+function trAttr(el, name) {
+  if (!el.hasAttribute(name)) return;
+  let recs = attrRec.get(el); if (!recs) { recs = {}; attrRec.set(el, recs); }
+  const rec = recs[name], cur = el.getAttribute(name);
+  const src = rec && cur === rec.out ? rec.src : cur;
+  const out = trStr(src);
+  if (out !== cur) el.setAttribute(name, out);
+  recs[name] = { src, out };
+}
+function trTree(root) {
+  if (!root) return;
+  if (root.nodeType === 3) { trTextNode(root); return; }
+  if (root.nodeType !== 1 || ['SCRIPT', 'STYLE'].includes(root.tagName)) return;
+  TR_ATTRS.forEach(a => trAttr(root, a));
+  root.childNodes.forEach(trTree);
+}
+const langObserver = new MutationObserver(muts => {
+  langObserver.disconnect();
+  muts.forEach(mu => {
+    if (mu.type === 'childList') mu.addedNodes.forEach(trTree);
+    else if (mu.type === 'characterData') trTextNode(mu.target);
+    else if (mu.type === 'attributes') trAttr(mu.target, mu.attributeName);
+  });
+  if (state.lang === 'kk') langObserver.observe(document.body, OBS_OPTS);
+});
+function applyLang() {
+  langObserver.disconnect();
+  trTree(document.body);
+  document.title = trStr(TITLE_RU);
+  document.documentElement.lang = state.lang;
+  if (state.lang === 'kk') langObserver.observe(document.body, OBS_OPTS);
+}
+async function loadDict() {
+  try {
+    const res = await fetch('/i18n/kk.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('i18n');
+    I18N.dict = await res.json(); I18N.patterns = buildPatterns(I18N.dict); I18N.ready = true; return true;
+  } catch (e) { return false; }
+}
+async function setLang(lang) {
+  if (lang === state.lang || !LANGS[lang]) return;
+  if (lang === 'kk' && !I18N.ready && !(await loadDict())) { toast('Не удалось загрузить перевод. Попробуйте позже.', 'bad'); return; }
+  state.lang = lang; localStorage.setItem('su_lang', lang);
+  if (!$('#modal-root .modal[data-keep]')) closeModal();
+  renderChrome(); route(); applyLang();
+}
+const langSwitch = () => `<div class="lang" role="group" aria-label="Язык интерфейса">${Object.entries(LANGS).map(([k, label]) =>
+  `<button type="button" class="${state.lang === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${state.lang === k}" lang="${k}">${label}</button>`).join('')}</div>`;
+
+const state = {
+  lang: initialLang(),
+  cfg: { utc_offset_hours: 5, work_start: '08:00', work_end: '20:00', demo_mode: false, require_vice_rector_approval: true },
+  requestTypes: [],
+  token: localStorage.getItem('su_token'), user: null,
+  labs: [], equipment: [], statuses: [], loaded: false,
+  filters: { q: '', lab: '', date: '', from: '', to: '' }, availableIds: null, availableLabel: '',
+  pendingAction: null, pollTimer: null,
+  badges: { my: 0, notes: 0, approvals: 0 },
+};
+const off = () => state.cfg.utc_offset_hours * 3600000;
+const workMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+
+/* ---- время: сервер хранит UTC, на экране — время вуза ---- */
+function parseUtc(iso) {
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+  return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+}
+const local = ms => new Date(ms + off());
+const fmtTime = ms => { const d = local(ms); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
+const dayText = (wd, day, mon) => state.lang === 'kk' ? `${day} ${MONTHS.kk[mon]}, ${WD.kk[wd]}` : `${WD.ru[wd]}, ${day} ${MONTHS.ru[mon]}`;
+const fmtDay = ms => { const d = local(ms); return dayText(d.getUTCDay(), d.getUTCDate(), d.getUTCMonth()); };
+const fmtDayKey = key => { const [y, m, d] = key.split('-').map(Number); return dayText(new Date(Date.UTC(y, m - 1, d)).getUTCDay(), d, m - 1); };
+const todayKey = () => new Date(Date.now() + off()).toISOString().slice(0, 10);
+const minToLabel = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+const dayMs = key => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const toUtcIso = (key, minutes) => new Date(dayMs(key) + minutes * 60000 - off()).toISOString();
+const durLabel = m => { const h = tt('ч', 'сағ'); return m < 60 ? `${m} мин` : (m % 60 ? `${Math.floor(m / 60)} ${h} ${m % 60} мин` : `${m / 60} ${h}`); };
+function ago(ms) {
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 60) return tt('только что', 'дәл қазір');
+  if (s < 3600) return tt(`${Math.floor(s / 60)} мин назад`, `${Math.floor(s / 60)} мин бұрын`);
+  if (s < 86400) return tt(`${Math.floor(s / 3600)} ч назад`, `${Math.floor(s / 3600)} сағ бұрын`);
+  return `${fmtDay(ms)}, ${fmtTime(ms)}`;
+}
+
+/* ====================== API ====================== */
+class ApiError extends Error { constructor(status, message, data) { super(message); this.status = status; this.data = data; } }
+async function api(path, { method = 'GET', body, form, query } = {}) {
+  const headers = {};
+  if (state.token) headers.Authorization = 'Bearer ' + state.token;
+  let payload;
+  if (form) { headers['Content-Type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(form).toString(); }
+  else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+  let url = path;
+  if (query) { const q = new URLSearchParams(); Object.entries(query).forEach(([k, v]) => { if (v !== '' && v != null) q.set(k, v); }); const s = q.toString(); if (s) url += '?' + s; }
+  let res;
+  try { res = await fetch(url, { method, headers, body: payload }); }
+  catch (e) { throw new ApiError(0, 'Нет связи с сервером. Проверьте подключение к интернету и попробуйте ещё раз.'); }
+  if (res.status === 204) return null;
+  let data = null; try { data = await res.json(); } catch (e) { /* пустой ответ */ }
+  if (!res.ok) {
+    if (res.status === 401 && state.token && !path.includes('/auth/login')) { logout(true); throw new ApiError(401, 'Сессия закончилась. Войдите снова.'); }
+    let msg = data && data.error && data.error.message || 'Что-то пошло не так. Попробуйте ещё раз.';
+    if (res.status === 422 && data && data.error && data.error.details && data.error.details.errors) msg = 'Проверьте введённые данные.';
+    throw new ApiError(res.status, msg, data);
+  }
+  return data;
+}
+
+/* ====================== уведомления на экране ====================== */
+function toast(text, kind = '') {
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = text;
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), 4200);
+}
+function openModal(html, { narrow = false, onOpen, keep = false } = {}) {
+  closeModal();
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="overlay" data-overlay><div class="modal ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true" ${keep ? 'data-keep="1"' : ''}>${html}</div></div>`;
+  document.body.style.overflow = 'hidden';
+  const first = root.querySelector('input:not([type=hidden]),select,button.btn.primary');
+  if (first) setTimeout(() => first.focus(), 30);
+  if (onOpen) onOpen(root);
+}
+function closeModal() { $('#modal-root').innerHTML = ''; document.body.style.overflow = ''; }
+function confirmDialog(title, text, okLabel, danger = false) {
+  return new Promise(resolve => {
+    openModal(`<div class="modal-head"><h2>${esc(title)}</h2></div><p class="muted">${esc(text)}</p>
+      <div class="modal-actions"><button class="btn secondary" data-c="0">Нет, вернуться</button>
+      <button class="btn ${danger ? 'danger' : 'primary'}" data-c="1">${esc(okLabel)}</button></div>`, {
+      narrow: true,
+      onOpen: root => root.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { closeModal(); resolve(b.dataset.c === '1'); })),
+    });
+  });
+}
+
+/* ====================== данные ====================== */
+async function loadCatalog() {
+  const [labs, equipment, statuses] = await Promise.all([
+    api('/api/v1/laboratories', { query: { limit: 200 } }),
+    api('/api/v1/equipment', { query: { limit: 200 } }),
+    api('/api/v1/equipment-statuses'),
+  ]);
+  state.labs = labs; state.equipment = equipment; state.statuses = statuses; state.loaded = true;
+}
+const labOf = id => state.labs.find(l => l.id === id);
+const eqOf = id => state.equipment.find(e => e.id === id);
+const statusOf = e => state.statuses.find(s => s.id === e.status_id) || { code: 'available', name: 'Доступно', is_bookable: true };
+const whereLabel = e => { const l = labOf(e.lab_id); return l ? `${l.name} · каб. ${l.room_number}` : 'Лаборатория не указана'; };
+
+async function loadMe() {
+  if (!state.token) { state.user = null; return; }
+  try { state.user = await api('/api/v1/users/me'); } catch (e) { state.user = null; }
+}
+async function refreshBadges() {
+  if (!state.user) { state.badges = { my: 0, notes: 0, approvals: 0 }; renderNav(); return; }
+  try {
+    const mine = await api('/api/v1/reservations', { query: { user_id: state.user.id, limit: 200 } });
+    state.badges.my = mine.filter(r => ['pending', 'admin_approved'].includes(r.status)).length;
+    const notes = await api('/api/v1/notifications', { query: { limit: 50 } });
+    const seen = +localStorage.getItem('su_seen_' + state.user.id) || 0;
+    state.badges.notes = notes.filter(n => n.id > seen && n.user_id === state.user.id).length;
+    if (['admin', 'vice_rector'].includes(state.user.role)) {
+      const [a, b] = await Promise.all([
+        api('/api/v1/reservations', { query: { awaiting_me: true, limit: 200 } }),
+        api('/api/v1/requests', { query: { awaiting_me: true, limit: 200 } }),
+      ]);
+      state.badges.approvals = a.length + b.length;
+    }
+  } catch (e) { /* бейджи не критичны */ }
+  renderNav();
+}
+
+/* ====================== вход и регистрация ====================== */
+function logout(expired = false) {
+  localStorage.removeItem('su_token'); state.token = null; state.user = null; state.badges = { my: 0, notes: 0, approvals: 0 };
+  clearInterval(state.pollTimer);
+  renderChrome(); route();
+  toast(expired ? 'Сессия закончилась. Войдите снова.' : 'Вы вышли из аккаунта.');
+}
+async function doLogin(email, password) {
+  const res = await api('/api/v1/auth/login', { method: 'POST', form: { username: email, password } });
+  state.token = res.access_token; localStorage.setItem('su_token', res.access_token);
+  await loadMe(); closeModal(); renderChrome();
+  toast(`Добро пожаловать, ${state.user.email}!`, 'ok');
+  clearInterval(state.pollTimer); state.pollTimer = setInterval(refreshBadges, 60000); refreshBadges();
+  if (state.pendingAction) { const a = state.pendingAction; state.pendingAction = null; a(); } else route();
+}
+function openAuth(tab = 'login', reason = '') {
+  const demo = state.cfg.demo_mode ? `<div class="demo"><span>Быстрый вход для демонстрации:</span>
+    <button class="btn small secondary" data-demo="student@university.edu|student12345">Студент</button>
+    <button class="btn small secondary" data-demo="teacher@university.edu|teacher12345">Преподаватель</button>
+    <button class="btn small secondary" data-demo="admin@university.edu|admin12345">Администратор</button>
+    <button class="btn small secondary" data-demo="prorector@university.edu|prorector12345">Проректор</button></div>` : '';
+  openModal(`<div class="modal-head"><h2>${tab === 'login' ? 'Вход' : 'Создать аккаунт'}</h2><button class="icon-btn" data-action="close" aria-label="Закрыть">✕</button></div>
+    ${reason ? `<div class="alert warn">${esc(reason)}</div>` : ''}
+    <div class="tabs" role="tablist"><button class="${tab === 'login' ? 'on' : ''}" data-tab="login">Вход</button><button class="${tab === 'register' ? 'on' : ''}" data-tab="register">Регистрация</button></div>
+    <form id="auth-form" novalidate>
+      <div class="field"><label for="a-email">Электронная почта</label><input id="a-email" type="email" autocomplete="email" placeholder="name@university.edu" required></div>
+      <div class="field"><label for="a-pass">Пароль</label><div class="pw"><input id="a-pass" type="password" autocomplete="${tab === 'login' ? 'current-password' : 'new-password'}" placeholder="${tab === 'login' ? 'Ваш пароль' : 'Не короче 8 символов'}" required><button type="button" class="icon-btn" data-action="toggle-pw" aria-label="Показать пароль">👁</button></div></div>
+      ${tab === 'register' ? `<div class="field"><label for="a-role">Кто вы?</label><select id="a-role"><option value="student">Студент</option><option value="teacher">Преподаватель</option></select></div>` : ''}
+      <div class="alert bad" id="auth-err" hidden></div>
+      <button class="btn primary big" style="width:100%" type="submit" id="auth-submit">${tab === 'login' ? 'Войти' : 'Создать аккаунт и войти'}</button>
+    </form>${demo}`, { narrow: true, keep: true });
+  $('#auth-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = $('#a-email').value.trim(), pass = $('#a-pass').value, err = $('#auth-err'); err.hidden = true;
+    const fail = m => { err.textContent = m; err.hidden = false; };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('Введите адрес почты полностью, например name@university.edu');
+    if (!pass) return fail('Введите пароль');
+    if (tab === 'register' && pass.length < 8) return fail('Пароль должен быть не короче 8 символов');
+    const btn = $('#auth-submit'); btn.disabled = true;
+    try {
+      if (tab === 'register') await api('/api/v1/users', { method: 'POST', body: { email, password: pass, role: $('#a-role').value } });
+      await doLogin(email, pass);
+    } catch (e) { btn.disabled = false; fail(e.status === 401 ? 'Неверная почта или пароль. Проверьте и попробуйте ещё раз.' : e.status === 409 ? 'Этот адрес уже зарегистрирован. Попробуйте войти.' : e.message); }
+  });
+}
+function requireLogin(reason, action) {
+  if (state.user) return true;
+  state.pendingAction = action; openAuth('login', reason); return false;
+}
+
+/* ====================== каркас страницы ====================== */
+function renderChrome() { renderNav(); renderUserBox(); $('#foot').textContent = `Время указано по времени вуза (UTC${state.cfg.utc_offset_hours >= 0 ? '+' : ''}${state.cfg.utc_offset_hours}). Бронировать можно с ${state.cfg.work_start} до ${state.cfg.work_end}.`; }
+function renderNav() {
+  const cur = (location.hash.replace('#/', '') || 'catalog').split('?')[0];
+  const items = [['catalog', 'Оборудование']];
+  if (state.user) items.push(['my', 'Мои брони', state.badges.my], ['requests', 'Обращения'], ['notes', 'Уведомления', state.badges.notes]);
+  if (state.user && ['admin', 'vice_rector'].includes(state.user.role)) items.push(['approvals', 'Согласование', state.badges.approvals]);
+  if (state.user && state.user.role === 'admin') items.push(['manage', 'Управление'], ['stats', 'Статистика']);
+  $('#nav').innerHTML = items.map(([id, label, n]) => `<a href="#/${id}" class="${cur === id ? 'active' : ''}">${label}${n ? `<span class="dot">${n}</span>` : ''}</a>`).join('');
+}
+function renderUserBox() {
+  $('#userbox').innerHTML = langSwitch() + (state.user
+    ? `<div class="user-chip"><b>${esc(state.user.email)}</b><small>${ROLE[state.user.role] || ''}</small></div>
+       <button class="icon-btn" data-action="help" title="Как пользоваться" aria-label="Как пользоваться">❓</button><button class="btn secondary small" data-action="logout">Выйти</button>`
+    : `<button class="icon-btn" data-action="help" title="Как это работает" aria-label="Как это работает">❓</button><button class="btn secondary" data-action="login">Войти</button><button class="btn primary" data-action="register">Регистрация</button>`);
+}
+function helpModal() {
+  openModal(`<div class="modal-head"><h2>Как пользоваться</h2><button class="icon-btn" data-action="close" aria-label="Закрыть">✕</button></div>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Выберите оборудование</b><span>Найдите нужный прибор в каталоге или отметьте день и время, чтобы увидеть только свободные.</span></div></li>
+      <li><span class="n">2</span><div><b>Выберите день и время</b><span>Зелёное на шкале — свободно, красное — занято. Нажмите на удобное время начала.</span></div></li>
+      <li><span class="n">3</span><div><b>Отправьте заявку</b><span>Её согласуют администратор, а затем проректор. Пока идёт согласование, время закреплено за вами.</span></div></li>
+      <li><span class="n">4</span><div><b>Получите ответ</b><span>Решение появится в разделе «Уведомления». Бронь можно перенести или отменить в «Моих бронях».</span></div></li>
+    </ol>
+    <div class="modal-actions"><button class="btn primary" data-action="close">Понятно</button></div>`, { keep: true });
+}
+
+/* ====================== каталог ====================== */
+function heroHtml() {
+  return `<section class="hero"><div><h1>Бронируйте оборудование за минуту</h1>
+    <p class="lead">Выберите прибор, нажмите на свободное время — и заявка уже у администратора. Без звонков, переписок и таблиц.</p>
+    <div class="cta"><button class="btn primary big" data-action="register">Создать аккаунт</button><button class="btn secondary big" data-action="login">Войти</button></div></div>
+    <ol class="steps"><li><span class="n">1</span><div><b>Найдите оборудование</b><span>Каталог открыт для всех — посмотрите, что есть.</span></div></li>
+    <li><span class="n">2</span><div><b>Выберите свободное время</b><span>Зелёная шкала покажет, когда прибор не занят.</span></div></li>
+    <li><span class="n">3</span><div><b>Дождитесь подтверждения</b><span>Мы уведомим вас, как только администратор ответит.</span></div></li></ol></section>`;
+}
+function timeOptions(sel) {
+  const a = workMin(state.cfg.work_start), b = workMin(state.cfg.work_end);
+  let html = `<option value="">—</option>`;
+  for (let m = a; m <= b; m += 30) html += `<option value="${m}" ${String(m) === String(sel) ? 'selected' : ''}>${minToLabel(m)}</option>`;
+  return html;
+}
+const availLabel = () => `${fmtDayKey(state.filters.date)}, ${minToLabel(+state.filters.from)}–${minToLabel(+state.filters.to)}`;
+function viewCatalog() {
+  const f = state.filters;
+  $('#main').innerHTML = `${state.user ? '' : heroHtml()}
+  <div class="page-head"><div><h1 style="font-size:1.7rem">Каталог оборудования</h1><p class="muted">Нажмите «Забронировать» у нужного прибора.</p></div></div>
+  <section class="panel finder" aria-label="Поиск">
+    <div class="row">
+      <div class="field grow" style="margin:0"><label for="f-q">Что ищете?</label><input id="f-q" type="search" placeholder="Например: микроскоп" value="${esc(f.q)}"></div>
+      <div class="field w-sm" style="margin:0;min-width:250px"><label for="f-lab">Лаборатория</label><select id="f-lab"><option value="">Все лаборатории</option>${state.labs.map(l => `<option value="${l.id}" ${String(l.id) === String(f.lab) ? 'selected' : ''}>${esc(l.name)} (каб. ${esc(l.room_number)})</option>`).join('')}</select></div>
+    </div>
+    <div class="row">
+      <div class="field" style="margin:0"><label for="f-date">Когда нужно? <span class="muted" style="font-weight:400">(необязательно)</span></label><input id="f-date" type="date" min="${todayKey()}" value="${esc(f.date)}"></div>
+      <div class="field w-xs" style="margin:0"><label for="f-from">С</label><select id="f-from">${timeOptions(f.from)}</select></div>
+      <div class="field w-xs" style="margin:0"><label for="f-to">До</label><select id="f-to">${timeOptions(f.to)}</select></div>
+      <button class="btn secondary" data-action="find-free">Показать свободное</button>
+      ${state.availableIds ? '<button class="btn ghost" data-action="reset-free">Сбросить</button>' : ''}
+    </div>
+  </section>
+  ${state.availableIds ? `<div class="banner"><span>🟢 Свободно ${esc(availLabel())}: <b>${state.availableIds.size}</b> шт.</span></div>` : ''}
+  <section id="grid" class="grid" aria-live="polite"></section>`;
+  $('#f-q').addEventListener('input', e => { state.filters.q = e.target.value; renderGrid(); });
+  $('#f-lab').addEventListener('change', e => { state.filters.lab = e.target.value; renderGrid(); });
+  renderGrid();
+}
+function renderGrid() {
+  const f = state.filters, q = f.q.trim().toLowerCase();
+  const list = state.equipment.filter(e =>
+    (!q || e.name.toLowerCase().includes(q) || (e.description || '').toLowerCase().includes(q)) &&
+    (!f.lab || String(e.lab_id) === String(f.lab)) &&
+    (!state.availableIds || state.availableIds.has(e.id)));
+  const grid = $('#grid'); if (!grid) return;
+  if (!list.length) {
+    grid.innerHTML = `<div class="panel empty" style="grid-column:1/-1"><div class="big">🔍</div><h3>Ничего не нашлось</h3><p>Попробуйте изменить запрос или выбрать другое время.</p></div>`; return;
+  }
+  grid.innerHTML = list.map(e => {
+    const st = statusOf(e), ok = st.is_bookable;
+    return `<article class="card"><div class="top"><div class="ico" aria-hidden="true">${iconFor(e.name)}</div>
+      <div><h3>${esc(e.name)}</h3><div class="where">${esc(whereLabel(e))}</div></div></div>
+      ${e.description ? `<p class="desc">${esc(e.description)}</p>` : ''}
+      <div class="foot"><span class="badge ${ok ? 'ok' : 'bad'}">${ok ? '● ' : '⚠ '}${esc(trStr(st.name))}</span>
+      <button class="btn primary" data-action="book" data-id="${e.id}" ${ok ? '' : 'disabled'}>Забронировать</button></div></article>`;
+  }).join('');
+}
+async function findFree() {
+  const f = state.filters;
+  f.date = $('#f-date').value; f.from = $('#f-from').value; f.to = $('#f-to').value;
+  if (!f.date || !f.from || !f.to) return toast('Выберите день и время «с» и «до».', 'bad');
+  if (+f.from >= +f.to) return toast('Время «с» должно быть раньше времени «до».', 'bad');
+  try {
+    const list = await api('/api/v1/equipment/available', { query: { start: toUtcIso(f.date, +f.from), end: toUtcIso(f.date, +f.to) } });
+    state.availableIds = new Set(list.map(e => e.id));
+    viewCatalog();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+/* ====================== окно бронирования ====================== */
+const DURATIONS = [30, 60, 90, 120, 180, 240];
+function freeFromBusy(winStart, winEnd, busy) {
+  const clip = busy.map(([s, e]) => [Math.max(s, winStart), Math.min(e, winEnd)]).filter(([s, e]) => e > s).sort((a, b) => a[0] - b[0]);
+  const free = []; let cur = winStart;
+  clip.forEach(([s, e]) => { if (s > cur) free.push([cur, s]); cur = Math.max(cur, e); });
+  if (cur < winEnd) free.push([cur, winEnd]);
+  return free;
+}
+function openBooking({ equipment, reservation }) {
+  const e = equipment, reschedule = !!reservation;
+  const ws = workMin(state.cfg.work_start), we = workMin(state.cfg.work_end);
+  const s = { date: reservation ? new Date(parseUtc(reservation.start_time) + off()).toISOString().slice(0, 10) : todayKey(),
+              dur: reservation ? Math.round((parseUtc(reservation.end_time) - parseUtc(reservation.start_time)) / 60000) : 60,
+              start: null, busy: [], free: [], loading: true };
+  if (reschedule && !DURATIONS.includes(s.dur)) DURATIONS.push(s.dur), DURATIONS.sort((a, b) => a - b);
+  if (s.date < todayKey()) s.date = todayKey();
+
+  openModal(`<div class="modal-head"><div><h2>${reschedule ? 'Перенести бронь' : 'Бронирование'}: ${esc(e.name)}</h2><div class="muted">${esc(whereLabel(e))}</div></div>
+    <button class="icon-btn" data-action="close" aria-label="Закрыть">✕</button></div>
+    <div id="bk-body">
+      <div class="field"><label for="b-date">1. Выберите день</label><input id="b-date" type="date" min="${todayKey()}" value="${s.date}"></div>
+      <div id="b-line"></div>
+      <div class="field" style="margin-top:14px"><div class="label">2. Сколько времени нужно?</div><div class="chips" id="b-dur"></div></div>
+      <div class="field"><div class="label">3. Во сколько начать?</div><div class="chips" id="b-start"></div><div class="hint" id="b-hint"></div></div>
+      ${reschedule ? '' : `<div class="field"><label for="b-purpose">Для чего нужно? <span class="muted" style="font-weight:400">(необязательно)</span></label><input id="b-purpose" type="text" maxlength="500" placeholder="Например: лабораторная работа №3"></div>`}
+      <div class="summary" id="b-sum"></div><div class="alert bad" id="b-err" hidden></div>
+      <div class="modal-actions"><button class="btn secondary" data-action="close">Отмена</button><button class="btn primary big" id="b-go" disabled>${reschedule ? 'Перенести' : 'Отправить заявку'}</button></div>
+    </div>`);
+
+  const nowMs = () => Date.now() + 60000;
+  const options = () => {
+    const opts = [];
+    s.free.forEach(([a, b]) => { for (let t = Math.ceil(a / 30) * 30; t + s.dur <= b; t += 30) if (dayMs(s.date) + t * 60000 - off() > nowMs()) opts.push(t); });
+    return opts;
+  };
+  const paint = () => {
+    const span = we - ws, pct = m => ((m - ws) / span * 100).toFixed(2);
+    let segs = s.busy.map(b => `<div class="seg ${b.kind}" style="left:${pct(Math.max(b.a, ws))}%;width:${((Math.min(b.b, we) - Math.max(b.a, ws)) / span * 100).toFixed(2)}%" title="${b.label}"></div>`).join('');
+    if (s.start != null) segs += `<div class="seg sel" style="left:${pct(s.start)}%;width:${(s.dur / span * 100).toFixed(2)}%">${minToLabel(s.start)}</div>`;
+    let ticks = ''; for (let m = ws; m <= we; m += 120) ticks += `<span style="left:${pct(m)}%">${minToLabel(m)}</span>`;
+    $('#b-line').innerHTML = `<div class="timeline" role="img" aria-label="Занятость оборудования в этот день">${segs}</div><div class="ticks">${ticks}</div>
+      <div class="legend"><span><i style="background:color-mix(in srgb,var(--free) 55%,var(--surface-2))"></i>Свободно</span><span><i style="background:var(--busy)"></i>Занято</span><span><i style="background:var(--pending)"></i>Ждёт подтверждения</span><span><i style="background:var(--maint)"></i>Обслуживание</span></div>`;
+    $('#b-dur').innerHTML = DURATIONS.map(d => `<button type="button" class="chip ${d === s.dur ? 'on' : ''}" data-dur="${d}">${durLabel(d)}</button>`).join('');
+    const opts = options();
+    if (s.start != null && !opts.includes(s.start)) s.start = null;
+    $('#b-start').innerHTML = opts.length ? opts.map(t => `<button type="button" class="chip ${t === s.start ? 'on' : ''}" data-start="${t}">${minToLabel(t)}</button>`).join('') : '';
+    $('#b-hint').textContent = s.loading ? 'Загружаем расписание…' : opts.length ? 'Нажмите на подходящее время начала.' : 'На этот день нет подходящего свободного времени. Выберите другой день или меньшую длительность.';
+    $('#b-sum').textContent = s.start != null ? `🗓 ${fmtDayKey(s.date)}, ${minToLabel(s.start)}–${minToLabel(s.start + s.dur)} (${durLabel(s.dur)})` : 'Выберите время начала — здесь появится итог.';
+    $('#b-go').disabled = s.start == null;
+  };
+  const load = async () => {
+    s.loading = true; paint();
+    try {
+      const av = await api(`/api/v1/equipment/${e.id}/availability`, { query: { date: s.date } });
+      const dm = dayMs(s.date), toMin = iso => (parseUtc(iso) + off() - dm) / 60000;
+      let busy = av.busy.map(b => ({ a: toMin(b.start), b: toMin(b.end), kind: b.status, raw: b }));
+      if (reschedule) busy = busy.filter(b => !(b.raw.start === reservation.start_time && b.raw.end === reservation.end_time));
+      busy.forEach(b => { b.label = (b.kind === 'maintenance' ? 'Обслуживание' : b.kind === 'pending' ? 'Ждёт подтверждения' : 'Занято') + `: ${minToLabel(Math.round(b.a))}–${minToLabel(Math.round(b.b))}`; });
+      s.busy = busy; s.free = freeFromBusy(ws, we, busy.map(b => [b.a, b.b]));
+    } catch (err) { $('#b-err').textContent = err.message; $('#b-err').hidden = false; }
+    s.loading = false; paint();
+  };
+  $('#b-date').addEventListener('change', ev => { s.date = ev.target.value || todayKey(); s.start = null; $('#b-err').hidden = true; load(); });
+  $('#bk-body').addEventListener('click', ev => {
+    const d = ev.target.closest('[data-dur]'), t = ev.target.closest('[data-start]');
+    if (d) { s.dur = +d.dataset.dur; paint(); }
+    if (t) { s.start = +t.dataset.start; paint(); }
+  });
+  $('#b-go').addEventListener('click', async () => {
+    const btn = $('#b-go'), err = $('#b-err'); btn.disabled = true; err.hidden = true;
+    const start = toUtcIso(s.date, s.start), end = toUtcIso(s.date, s.start + s.dur);
+    try {
+      if (reschedule) await api(`/api/v1/reservations/${reservation.id}`, { method: 'PATCH', body: { start_time: start, end_time: end } });
+      else await api('/api/v1/reservations', { method: 'POST', body: { equipment_id: e.id, start_time: start, end_time: end, purpose: ($('#b-purpose').value || '').trim() || null } });
+      $('#bk-body').innerHTML = `<div class="success"><div class="big">🎉</div><h2>${reschedule ? 'Бронь перенесена' : 'Заявка отправлена!'}</h2>
+        <p class="muted">${esc(e.name)}<br><b>${fmtDayKey(s.date)}, ${minToLabel(s.start)}–${minToLabel(s.start + s.dur)}</b></p>
+        <p class="muted">Заявку согласуют администратор и проректор. Ответ придёт в раздел «Уведомления».</p></div>
+        <div class="modal-actions"><button class="btn secondary" data-action="close">Закрыть</button><a class="btn primary" href="#/my" data-action="close">Мои брони</a></div>`;
+      refreshBadges(); if (location.hash === '#/my') route();
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; if (ex.status === 409) load(); }
+  });
+  load();
+}
+
+/* ====================== шаги согласования ====================== */
+const chainOfReservation = () => state.cfg.require_vice_rector_approval ? ['admin', 'vice_rector'] : ['admin'];
+const chainOfRequest = r => { const t = state.requestTypes.find(x => x.code === r.request_type); return t ? t.chain : ['admin']; };
+function flowHtml(item, chain) {
+  if (item.status === 'cancelled') return '';
+  const log = (item.approvals || []).filter(a => a.action !== 'reset');
+  const rejected = log.find(a => a.action === 'rejected');
+  const doneCount = log.filter(a => a.action === 'approved').length;
+  const inReview = ['pending', 'admin_approved'].includes(item.status);
+  const parts = chain.map((role, i) => {
+    let cls = 'wait', icon = '⏳';
+    if (rejected && rejected.step === i + 1) { cls = 'bad'; icon = '✕'; }
+    else if (rejected && i + 1 > rejected.step) { cls = 'skip'; icon = '–'; }
+    else if (i < doneCount || !inReview) { cls = 'done'; icon = '✓'; }
+    const who = log.find(a => a.step === i + 1);
+    return `<span class="st ${cls}" title="${esc(who && who.decided_by_email ? trStr(ROLE_SHORT[role]) + ': ' + who.decided_by_email : trStr(ROLE_SHORT[role]))}">${icon} ${trStr(ROLE_SHORT[role])}</span>`;
+  });
+  let html = `<div class="flow">${parts.join('<span class="arrow">→</span>')}</div>`;
+  if (rejected && rejected.comment) html += `<div class="reason">${trStr('Причина отказа')}: ${esc(rejected.comment)}</div>`;
+  return html;
+}
+
+/* ====================== мои брони ====================== */
+async function viewMy() {
+  $('#main').innerHTML = `<div class="page-head"><div><h1 style="font-size:1.7rem">Мои брони</h1><p class="muted">Все ваши заявки и их статус.</p></div><a class="btn primary" href="#/catalog">+ Новая бронь</a></div><div class="list"><div class="skeleton"></div></div>`;
+  try {
+    const list = await api('/api/v1/reservations', { query: { user_id: state.user.id, limit: 200 } });
+    const now = Date.now();
+    const upcoming = list.filter(r => ['pending', 'admin_approved', 'approved'].includes(r.status) && parseUtc(r.end_time) > now).sort((a, b) => parseUtc(a.start_time) - parseUtc(b.start_time));
+    const history = list.filter(r => !upcoming.includes(r));
+    const row = (r, canEdit) => {
+      const e = eqOf(r.equipment_id), st = RES_STATUS[r.status] || [r.status, 'gray', ''], a = parseUtc(r.start_time), b = parseUtc(r.end_time);
+      return `<div class="item"><div class="main"><div class="ico" aria-hidden="true">${iconFor(e ? e.name : '')}</div><div>
+        <div class="when">${fmtDay(a)}, ${fmtTime(a)}–${fmtTime(b)}</div><div class="what">${esc(e ? trStr(e.name) : trStr('Оборудование №' + r.equipment_id))}${r.purpose ? ' · ' + esc(trStr(r.purpose)) : ''}</div>
+        ${flowHtml(r, chainOfReservation())}</div></div>
+        <div class="actions"><span class="badge ${st[1]}">${st[2]} ${trStr(st[0])}</span>
+        ${canEdit ? `<button class="btn secondary small" data-action="reschedule" data-id="${r.id}">Перенести</button><button class="btn danger small" data-action="cancel" data-id="${r.id}">Отменить</button>` : ''}</div></div>`;
+    };
+    $('#main').innerHTML = `<div class="page-head"><div><h1 style="font-size:1.7rem">Мои брони</h1><p class="muted">Заявку согласуют администратор и проректор — ход согласования виден под каждой бронью.</p></div><a class="btn primary" href="#/catalog">+ Новая бронь</a></div>
+      ${list.length ? '' : `<div class="panel empty"><div class="big">📅</div><h3>У вас пока нет броней</h3><p>Выберите оборудование в каталоге и забронируйте удобное время.</p><a class="btn primary" href="#/catalog">Перейти в каталог</a></div>`}
+      ${upcoming.length ? `<div class="section-title">Предстоящие</div><div class="list">${upcoming.map(r => row(r, true)).join('')}</div>` : ''}
+      ${history.length ? `<div class="section-title">История</div><div class="list">${history.map(r => row(r, false)).join('')}</div>` : ''}`;
+  } catch (e) { $('#main').innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+}
+
+/* ====================== уведомления ====================== */
+async function viewNotes() {
+  $('#main').innerHTML = `<div class="page-head"><div><h1 style="font-size:1.7rem">Уведомления</h1><p class="muted">Ответы администратора по вашим заявкам.</p></div></div><div class="list"><div class="skeleton"></div></div>`;
+  try {
+    const all = await api('/api/v1/notifications', { query: { limit: 100 } });
+    const list = all.filter(n => n.user_id === state.user.id);
+    const seen = +localStorage.getItem('su_seen_' + state.user.id) || 0;
+    $('#main').innerHTML = `<div class="page-head"><div><h1 style="font-size:1.7rem">Уведомления</h1><p class="muted">Ответы администратора по вашим заявкам.</p></div></div>
+      ${list.length ? `<div class="list">${list.map(n => {
+        const ok = /одобрен|выполнено/.test(n.message), bad = /отклонен/.test(n.message), wait = /передан|ждёт вашего решения/.test(n.message);
+        return `<div class="item" style="${n.id > seen ? 'border-color:var(--primary)' : ''}"><div class="main"><div class="ico" aria-hidden="true">${ok ? '✅' : bad ? '❌' : wait ? '⏳' : '🔔'}</div>
+          <div><div class="when" style="font-weight:600">${esc(n.message)}</div><div class="what">${ago(parseUtc(n.created_at))}</div></div></div>${n.id > seen ? '<span class="badge ok">Новое</span>' : ''}</div>`; }).join('')}</div>`
+      : `<div class="panel empty"><div class="big">🔔</div><h3>Пока нет уведомлений</h3><p>Здесь появится ответ, когда администратор рассмотрит вашу заявку.</p></div>`}`;
+    if (list.length) localStorage.setItem('su_seen_' + state.user.id, String(Math.max(...list.map(n => n.id))));
+    state.badges.notes = 0; renderNav();
+  } catch (e) { $('#main').innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+}
+
+/* ====================== согласование (администратор и проректор) ====================== */
+function decisionDialog({ title, text, okLabel, danger, commentLabel, placeholder = '' }) {
+  return new Promise(resolve => {
+    openModal(`<div class="modal-head"><h2>${esc(title)}</h2></div><p class="muted">${esc(text)}</p>
+      <div class="field"><label for="d-comment">${esc(commentLabel)}</label><textarea id="d-comment" rows="3" maxlength="1000" placeholder="${esc(placeholder)}"></textarea></div>
+      <div class="modal-actions"><button class="btn secondary" data-c="0">Назад</button><button class="btn ${danger ? 'danger' : 'primary'}" data-c="1">${esc(okLabel)}</button></div>`, {
+      narrow: true,
+      onOpen: root => root.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
+        const comment = ($('#d-comment').value || '').trim(); closeModal(); resolve(b.dataset.c === '1' ? { comment } : null);
+      })),
+    });
+  });
+}
+const nextStepNote = isFinal => isFinal ? 'Автор получит уведомление об одобрении.' : 'Заявка будет передана проректору на подтверждение, автор получит уведомление.';
+
+async function viewApprovals() {
+  const role = state.user.role, isAdmin = role === 'admin';
+  const head = `<div class="page-head"><div><h1 style="font-size:1.7rem">Согласование</h1><p class="muted">${isAdmin ? 'Шаг 1: вы проверяете заявки, затем их подтверждает проректор.' : 'Шаг 2: вы подтверждаете заявки, уже согласованные администратором.'}</p></div></div>`;
+  $('#main').innerHTML = head + `<div class="list"><div class="skeleton"></div></div>`;
+  try {
+    const [resv, reqs, recent, approvedReqs, runningReqs] = await Promise.all([
+      api('/api/v1/reservations', { query: { awaiting_me: true, limit: 200 } }),
+      api('/api/v1/requests', { query: { awaiting_me: true, limit: 200 } }),
+      api('/api/v1/reservations', { query: { limit: 15 } }),
+      isAdmin ? api('/api/v1/requests', { query: { status: 'approved', limit: 200 } }) : Promise.resolve([]),
+      isAdmin ? api('/api/v1/requests', { query: { status: 'in_progress', limit: 200 } }) : Promise.resolve([]),
+    ]);
+    const approveLabel = chain => role === chain[chain.length - 1] ? (chain.length > 1 ? 'Подтвердить' : 'Одобрить') : 'Согласовать';
+    const resRow = (r, actionsOn) => {
+      const e = eqOf(r.equipment_id), a = parseUtc(r.start_time), b = parseUtc(r.end_time), st = RES_STATUS[r.status] || [r.status, 'gray', ''], chain = chainOfReservation();
+      return `<div class="item"><div class="main"><div class="ico" aria-hidden="true">${iconFor(e ? e.name : '')}</div><div>
+        <div class="when">${esc(e ? trStr(e.name) : trStr('Оборудование №' + r.equipment_id))}</div>
+        <div class="what">${fmtDay(a)}, ${fmtTime(a)}–${fmtTime(b)} · ${esc(r.user_email || trStr('пользователь №' + r.user_id))}${r.purpose ? '<br>«' + esc(trStr(r.purpose)) + '»' : ''}</div>${flowHtml(r, chain)}</div></div>
+        <div class="actions">${actionsOn ? `<button class="btn ok" data-action="decide" data-kind="reservations" data-id="${r.id}" data-status="approved" data-final="${role === chain[chain.length - 1] ? 1 : 0}">✓ ${approveLabel(chain)}</button><button class="btn danger" data-action="decide" data-kind="reservations" data-id="${r.id}" data-status="rejected">✕ Отклонить</button>` : `<span class="badge ${st[1]}">${st[2]} ${trStr(st[0])}</span>`}</div></div>`;
+    };
+    const reqRow = (r, mode) => {
+      const chain = chainOfRequest(r), st = REQ_STATUS[r.status] || [r.status, 'gray', ''], pr = PRIORITY[r.priority] || PRIORITY.normal, t = state.requestTypes.find(x => x.code === r.request_type);
+      const actions = mode === 'decide'
+        ? `<button class="btn ok" data-action="decide" data-kind="requests" data-id="${r.id}" data-status="approved" data-final="${role === chain[chain.length - 1] ? 1 : 0}">✓ ${approveLabel(chain)}</button><button class="btn danger" data-action="decide" data-kind="requests" data-id="${r.id}" data-status="rejected">✕ Отклонить</button>`
+        : mode === 'work'
+          ? `${r.status === 'approved' ? `<button class="btn secondary" data-action="progress" data-id="${r.id}" data-status="in_progress">Взять в работу</button>` : ''}<button class="btn ok" data-action="progress" data-id="${r.id}" data-status="done">✓ Выполнено</button>`
+          : `<span class="badge ${st[1]}">${st[2]} ${trStr(st[0])}</span>`;
+      return `<div class="item"><div class="main"><div class="ico" aria-hidden="true">${REQ_ICON[r.request_type] || '📝'}</div><div>
+        <div class="when">${esc(r.title)}</div><div class="what">${esc(t ? trStr(t.title) : r.request_type)} · ${esc(r.user_email || trStr('пользователь №' + r.user_id))} · <span class="badge ${pr[1]}">${pr[0]}</span>${r.estimated_cost ? ' · ≈ ' + r.estimated_cost.toLocaleString(locale()) + ' ₸' : ''}</div>
+        <div class="req-desc">${esc(r.description)}</div>${flowHtml(r, chain)}${r.resolution ? `<div class="resolution">Итог: ${esc(r.resolution)}</div>` : ''}</div></div><div class="actions">${actions}</div></div>`;
+    };
+    const work = [...approvedReqs, ...runningReqs];
+    const empty = '<div class="panel empty"><div class="big">🎉</div><h3>Всё рассмотрено</h3><p>Новых заявок нет.</p></div>';
+    $('#main').innerHTML = head + `
+      <div class="section-title">Брони, ждущие вашего решения (${resv.length})</div>${resv.length ? `<div class="list">${resv.map(r => resRow(r, true)).join('')}</div>` : empty}
+      <div class="section-title">Обращения, ждущие вашего решения (${reqs.length})</div>${reqs.length ? `<div class="list">${reqs.map(r => reqRow(r, 'decide')).join('')}</div>` : '<p class="muted">Нет обращений на рассмотрении.</p>'}
+      ${work.length ? `<div class="section-title">Одобрено и ждёт исполнения (${work.length})</div><div class="list">${work.map(r => reqRow(r, 'work')).join('')}</div>` : ''}
+      <div class="section-title">Последние заявки на бронь</div><div class="list">${recent.filter(r => !['pending'].includes(r.status) || false).slice(0, 8).map(r => resRow(r, false)).join('') || '<p class="muted">Пока пусто.</p>'}</div>`;
+  } catch (e) { $('#main').innerHTML = head + `<div class="alert bad">${esc(e.message)}</div>`; }
+}
+async function decide(kind, id, status, isFinal) {
+  const approve = status === 'approved';
+  const res = await decisionDialog(approve
+    ? { title: 'Согласовать заявку?', text: nextStepNote(isFinal), okLabel: 'Да, согласовать', commentLabel: 'Комментарий (необязательно)' }
+    : { title: 'Отклонить заявку?', text: 'Автор получит уведомление с вашей причиной.', okLabel: 'Да, отклонить', danger: true, commentLabel: 'Причина отказа', placeholder: 'Например: нет свободного лаборанта' });
+  if (!res) return;
+  const path = kind === 'reservations' ? `/api/v1/reservations/${id}/status` : `/api/v1/requests/${id}/decision`;
+  try { await api(path, { method: 'PATCH', body: { status, comment: res.comment || null } }); toast(approve ? 'Решение сохранено' : 'Заявка отклонена', 'ok'); refreshBadges(); viewApprovals(); }
+  catch (e) { toast(e.message, 'bad'); viewApprovals(); }
+}
+async function progress(id, status) {
+  let resolution = null;
+  if (status === 'done') {
+    const res = await decisionDialog({ title: 'Обращение выполнено?', text: 'Заявитель получит уведомление.', okLabel: 'Да, выполнено', commentLabel: 'Что сделано? (необязательно)', placeholder: 'Например: программа установлена на ПК №4' });
+    if (!res) return; resolution = res.comment || null;
+  }
+  try { await api(`/api/v1/requests/${id}/progress`, { method: 'PATCH', body: { status, resolution } }); toast(status === 'done' ? 'Отмечено как выполненное' : 'Взято в работу', 'ok'); viewApprovals(); }
+  catch (e) { toast(e.message, 'bad'); }
+}
+
+/* ====================== обращения (установка ПО, новое оборудование и др.) ====================== */
+async function loadRequestTypes() { try { state.requestTypes = await api('/api/v1/requests/types'); } catch (e) { /* остаётся прежний список */ } }
+async function viewRequests() {
+  const head = `<div class="page-head"><div><h1 style="font-size:1.7rem">Обращения</h1><p class="muted">Заявки на установку программ, покупку оборудования, ремонт и другое.</p></div><button class="btn primary" data-action="new-request">+ Новое обращение</button></div>`;
+  $('#main').innerHTML = head + `<div class="list"><div class="skeleton"></div></div>`;
+  try {
+    await loadRequestTypes();
+    const list = await api('/api/v1/requests', { query: { user_id: state.user.id, limit: 100 } });
+    const row = r => {
+      const st = REQ_STATUS[r.status] || [r.status, 'gray', ''], pr = PRIORITY[r.priority] || PRIORITY.normal, t = state.requestTypes.find(x => x.code === r.request_type), c = parseUtc(r.created_at);
+      const eq = r.equipment_id ? eqOf(r.equipment_id) : null;
+      return `<div class="item"><div class="main"><div class="ico" aria-hidden="true">${REQ_ICON[r.request_type] || '📝'}</div><div>
+        <div class="when">${esc(r.title)}</div>
+        <div class="what">${esc(t ? trStr(t.title) : r.request_type)} · <span class="badge ${pr[1]}">${pr[0]}</span> · ${ago(c)}${eq ? ' · ' + esc(trStr(eq.name)) : ''}${r.estimated_cost ? ' · ≈ ' + r.estimated_cost.toLocaleString(locale()) + ' ₸' : ''}</div>
+        <div class="req-desc">${esc(r.description)}</div>${flowHtml(r, chainOfRequest(r))}${r.resolution ? `<div class="resolution">Итог: ${esc(r.resolution)}</div>` : ''}</div></div>
+        <div class="actions"><span class="badge ${st[1]}">${st[2]} ${trStr(st[0])}</span>${['pending', 'admin_approved'].includes(r.status) ? `<button class="btn danger small" data-action="cancel-request" data-id="${r.id}">Отменить</button>` : ''}</div></div>`;
+    };
+    $('#main').innerHTML = head + (list.length ? `<div class="list">${list.map(row).join('')}</div>`
+      : `<div class="panel empty"><div class="big">📨</div><h3>Обращений пока нет</h3><p>Нужна программа на компьютере, новый прибор или ремонт? Подайте обращение — его рассмотрят администратор и, при необходимости, проректор.</p><button class="btn primary" data-action="new-request">Подать обращение</button></div>`);
+  } catch (e) { $('#main').innerHTML = head + `<div class="alert bad">${esc(e.message)}</div>`; }
+}
+function openNewRequest() {
+  const types = state.requestTypes.length ? state.requestTypes : [{ code: 'other', title: 'Другое', chain: ['admin'] }];
+  openModal(`<div class="modal-head"><h2>Новое обращение</h2><button class="icon-btn" data-action="close" aria-label="Закрыть">✕</button></div>
+    <form id="rq-form" novalidate>
+      <div class="field"><label for="rq-type">Что вам нужно?</label><select id="rq-type">${types.map(t => `<option value="${t.code}">${REQ_ICON[t.code] || ''} ${esc(trStr(t.title))}</option>`).join('')}</select><div class="hint" id="rq-chain"></div></div>
+      <div class="field"><label for="rq-title">Коротко о главном</label><input id="rq-title" type="text" maxlength="255" placeholder="Например: установить MATLAB на ПК в лаборатории"></div>
+      <div class="field"><label for="rq-desc">Подробности</label><textarea id="rq-desc" rows="4" maxlength="5000" placeholder="Зачем это нужно, какая версия, где и к какому сроку"></textarea></div>
+      <div class="cols2"><div class="field"><label for="rq-prio">Срочность</label><select id="rq-prio"><option value="low">Низкая</option><option value="normal" selected>Обычная</option><option value="high">Высокая</option><option value="urgent">Срочно</option></select></div>
+      <div class="field" id="rq-cost-wrap" hidden><label for="rq-cost">Ориентировочная стоимость, ₸</label><input id="rq-cost" type="number" min="0" step="1000" placeholder="Например: 4500000"></div></div>
+      <div class="field"><label for="rq-eq">Относится к оборудованию <span class="muted" style="font-weight:400">(необязательно)</span></label><select id="rq-eq"><option value="">—</option>${state.equipment.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div>
+      <div class="alert bad" id="rq-err" hidden></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-action="close">Отмена</button><button type="submit" class="btn primary big" id="rq-go">Отправить обращение</button></div></form>`, {
+    onOpen: () => {
+      const refresh = () => {
+        const t = types.find(x => x.code === $('#rq-type').value) || types[0];
+        $('#rq-chain').textContent = 'Путь согласования: ' + t.chain.map(r => trStr(ROLE_SHORT[r])).join(' → ');
+        $('#rq-cost-wrap').hidden = t.code !== 'new_equipment';
+      };
+      $('#rq-type').addEventListener('change', refresh); refresh();
+      $('#rq-form').addEventListener('submit', async ev => {
+        ev.preventDefault(); const err = $('#rq-err'); err.hidden = true;
+        const title = $('#rq-title').value.trim(), description = $('#rq-desc').value.trim(), btn = $('#rq-go');
+        const fail = m => { err.textContent = m; err.hidden = false; };
+        if (title.length < 3) return fail('Напишите коротко, что вам нужно (не короче 3 символов).');
+        if (description.length < 3) return fail('Добавьте подробности, чтобы вас поняли.');
+        const cost = $('#rq-cost').value; btn.disabled = true;
+        try {
+          await api('/api/v1/requests', { method: 'POST', body: { request_type: $('#rq-type').value, title, description, priority: $('#rq-prio').value,
+            equipment_id: $('#rq-eq').value ? +$('#rq-eq').value : null, estimated_cost: !$('#rq-cost-wrap').hidden && cost ? +cost : null } });
+          closeModal(); toast('Обращение отправлено. Мы сообщим о решении.', 'ok'); viewRequests();
+        } catch (ex) { btn.disabled = false; fail(ex.message); }
+      });
+    },
+  });
+}
+
+/* ====================== администратор: управление ====================== */
+function viewManage() {
+  const labOpts = state.labs.map(l => `<option value="${l.id}">${esc(l.name)} (каб. ${esc(l.room_number)})</option>`).join('');
+  const eqOpts = state.equipment.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
+  const stOpts = state.statuses.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('#main').innerHTML = `<div class="page-head"><div><h1 style="font-size:1.7rem">Управление</h1><p class="muted">Лаборатории, оборудование и техническое обслуживание.</p></div></div>
+  <div class="forms">
+    <form class="panel" data-form="lab"><h2>➕ Новая лаборатория</h2>
+      <div class="field"><label>Название</label><input name="name" type="text" required maxlength="255" placeholder="Например: Химическая лаборатория"></div>
+      <div class="field"><label>Номер кабинета</label><input name="room_number" type="text" required maxlength="50" placeholder="215"></div>
+      <button class="btn primary" type="submit">Добавить лабораторию</button></form>
+    <form class="panel" data-form="equipment"><h2>➕ Новое оборудование</h2>
+      <div class="field"><label>Название</label><input name="name" type="text" required maxlength="255" placeholder="Например: Центрифуга"></div>
+      <div class="field"><label>Лаборатория</label><select name="lab_id"><option value="">Не указана</option>${labOpts}</select></div>
+      <div class="field"><label>Описание</label><input name="description" type="text" placeholder="Коротко: для чего используется"></div>
+      <button class="btn primary" type="submit">Добавить оборудование</button></form>
+    <form class="panel" data-form="status"><h2>🛠 Состояние оборудования</h2>
+      <div class="field"><label>Оборудование</label><select name="id" required>${eqOpts}</select></div>
+      <div class="field"><label>Новое состояние</label><select name="status_id" required>${stOpts}</select></div>
+      <p class="hint">Оборудование «на обслуживании» или «не работает» нельзя забронировать.</p>
+      <button class="btn primary" type="submit">Сохранить</button></form>
+    <form class="panel" data-form="maintenance"><h2>🔧 Запланировать обслуживание</h2>
+      <div class="field"><label>Оборудование</label><select name="id" required>${eqOpts}</select></div>
+      <div class="field"><label>День</label><input name="date" type="date" min="${todayKey()}" required></div>
+      <div class="row" style="display:flex;gap:10px"><div class="field" style="flex:1"><label>С</label><select name="from" required>${timeOptions('')}</select></div><div class="field" style="flex:1"><label>До</label><select name="to" required>${timeOptions('')}</select></div></div>
+      <div class="field"><label>Что делаем</label><input name="description" type="text" placeholder="Например: калибровка"></div>
+      <button class="btn primary" type="submit">Запланировать</button></form>
+  </div>`;
+}
+async function submitManage(form) {
+  const d = Object.fromEntries(new FormData(form)); const kind = form.dataset.form;
+  try {
+    if (kind === 'lab') { await api('/api/v1/laboratories', { method: 'POST', body: { name: d.name.trim(), room_number: d.room_number.trim() } }); toast('Лаборатория добавлена', 'ok'); }
+    if (kind === 'equipment') { await api('/api/v1/equipment', { method: 'POST', body: { name: d.name.trim(), lab_id: d.lab_id ? +d.lab_id : null, description: d.description.trim() || null } }); toast('Оборудование добавлено', 'ok'); }
+    if (kind === 'status') { await api(`/api/v1/equipment/${d.id}`, { method: 'PATCH', body: { status_id: +d.status_id } }); toast('Состояние обновлено', 'ok'); }
+    if (kind === 'maintenance') {
+      if (+d.from >= +d.to) return toast('Время «с» должно быть раньше времени «до».', 'bad');
+      await api(`/api/v1/equipment/${d.id}/maintenance`, { method: 'POST', body: { start_time: toUtcIso(d.date, +d.from), end_time: toUtcIso(d.date, +d.to), description: d.description.trim() || null } }); toast('Обслуживание запланировано', 'ok');
+    }
+    await loadCatalog(); viewManage();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+/* ====================== администратор: статистика ====================== */
+async function viewStats(from, to) {
+  to = to || todayKey(); from = from || new Date(dayMs(to) - 29 * 86400000).toISOString().slice(0, 10);
+  $('#main').innerHTML = `<div class="page-head"><div><h1 style="font-size:1.7rem">Статистика использования</h1><p class="muted">Загрузка оборудования по подтверждённым броням.</p></div>
+    <form class="row" id="st-form" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div class="field" style="margin:0"><label>С</label><input type="date" name="from" value="${from}"></div><div class="field" style="margin:0"><label>По</label><input type="date" name="to" value="${to}"></div><button class="btn secondary" type="submit">Показать</button></form></div><div class="skeleton"></div>`;
+  $('#st-form').addEventListener('submit', ev => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target)); viewStats(d.from, d.to); });
+  try {
+    const r = await api('/api/v1/statistics/equipment-usage', { query: { date_from: from, date_to: to } });
+    const items = r.items.slice().sort((a, b) => b.utilization_percent - a.utilization_percent);
+    $('#main').querySelector('.skeleton').outerHTML = `<div class="cards"><div class="stat"><b>${r.total_booked_hours}</b><span>часов использования</span></div>
+      <div class="stat"><b>${r.average_utilization_percent}%</b><span>средняя загрузка</span></div><div class="stat"><b>${items.length}</b><span>единиц оборудования</span></div></div>
+      <div class="panel"><h2>Загрузка по оборудованию</h2>${items.length ? items.map(i => `<div class="bar-row"><div><b>${esc(i.equipment_name)}</b></div>
+        <div class="meter" title="${i.utilization_percent}%"><i style="width:${Math.max(i.utilization_percent, i.booked_hours ? 2 : 0)}%"></i></div>
+        <div class="muted" style="text-align:right">${i.utilization_percent}% · ${i.booked_hours} ч · ${i.reservations_count} бр.</div></div>`).join('') : '<p class="muted">Нет данных.</p>'}</div>`;
+  } catch (e) { $('#main').querySelector('.skeleton').outerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+}
+
+/* ====================== действия ====================== */
+const actions = {
+  login: () => openAuth('login'), register: () => openAuth('register'), logout: () => logout(), help: helpModal, close: closeModal,
+  'find-free': findFree,
+  'reset-free': () => { state.availableIds = null; state.filters.date = state.filters.from = state.filters.to = ''; viewCatalog(); },
+  'toggle-pw': t => { const i = $('#a-pass'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; t.textContent = show ? '🙈' : '👁'; },
+  book: t => { const e = eqOf(+t.dataset.id); if (e && requireLogin('Чтобы забронировать, войдите или создайте аккаунт — это займёт полминуты.', () => openBooking({ equipment: e }))) openBooking({ equipment: e }); },
+  reschedule: async t => { const r = (await api('/api/v1/reservations/' + t.dataset.id)); openBooking({ equipment: eqOf(r.equipment_id), reservation: r }); },
+  cancel: async t => {
+    if (!await confirmDialog('Отменить бронь?', 'Время освободится для других пользователей. Это действие нельзя отменить.', 'Да, отменить бронь', true)) return;
+    try { await api('/api/v1/reservations/' + t.dataset.id, { method: 'DELETE' }); toast('Бронь отменена', 'ok'); refreshBadges(); viewMy(); } catch (e) { toast(e.message, 'bad'); }
+  },
+  decide: t => decide(t.dataset.kind, +t.dataset.id, t.dataset.status, t.dataset.final === '1'),
+  progress: t => progress(+t.dataset.id, t.dataset.status),
+  'new-request': openNewRequest,
+  'cancel-request': async t => {
+    if (!await confirmDialog('Отменить обращение?', 'Его больше не будут рассматривать.', 'Да, отменить', true)) return;
+    try { await api('/api/v1/requests/' + t.dataset.id, { method: 'DELETE' }); toast('Обращение отменено', 'ok'); viewRequests(); } catch (e) { toast(e.message, 'bad'); }
+  },
+};
+document.addEventListener('click', ev => {
+  const ov = ev.target.matches('[data-overlay]'); if (ov) return closeModal();
+  const tab = ev.target.closest('[data-tab]'); if (tab) return openAuth(tab.dataset.tab);
+  const demo = ev.target.closest('[data-demo]');
+  if (demo) { const [e, p] = demo.dataset.demo.split('|'); doLogin(e, p).catch(err => toast(err.message, 'bad')); return; }
+  const lg = ev.target.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
+  const t = ev.target.closest('[data-action]'); if (!t) return;
+  const fn = actions[t.dataset.action]; if (fn) { if (t.tagName === 'A') closeModal(); else ev.preventDefault(); fn(t); }
+});
+document.addEventListener('submit', ev => { const f = ev.target.closest('[data-form]'); if (f) { ev.preventDefault(); submitManage(f); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeModal(); });
+
+/* ====================== маршрутизация ====================== */
+async function route() {
+  renderNav();
+  const view = (location.hash.replace('#/', '') || 'catalog').split('?')[0];
+  const guarded = ['my', 'notes', 'requests', 'approvals', 'manage', 'stats'];
+  if (guarded.includes(view) && !state.user) { location.hash = '#/catalog'; return; }
+  if (view === 'approvals' && !['admin', 'vice_rector'].includes(state.user.role)) { location.hash = '#/catalog'; return; }
+  if (['manage', 'stats'].includes(view) && state.user.role !== 'admin') { location.hash = '#/catalog'; return; }
+  if (!state.loaded) { $('#main').innerHTML = `<div class="grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>`; try { await loadCatalog(); } catch (e) { $('#main').innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; return; } }
+  ({ catalog: viewCatalog, my: viewMy, notes: viewNotes, requests: viewRequests, approvals: viewApprovals, manage: viewManage, stats: () => viewStats() }[view] || viewCatalog)();
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener('hashchange', route);
+
+(async function init() {
+  try { state.cfg = Object.assign(state.cfg, await api('/api/v1/config/public')); } catch (e) { /* значения по умолчанию */ }
+  await loadRequestTypes();
+  if (state.lang === 'kk' && !(await loadDict())) state.lang = 'ru';
+  await loadMe(); renderChrome();
+  if (state.user) { state.pollTimer = setInterval(refreshBadges, 60000); refreshBadges(); }
+  route();
+  applyLang();
+})();
+window.__su = { trStr, setLang, state, I18N };
+})();
+</script>
+</body>
+</html>
