@@ -7,4 +7,4 @@ ruff>=0.8.4
 mypy>=1.13.0
 bandit>=1.8.0
 pip-audit>=2.7.3
-mkdocs>=1.6.0
+mkdocs>=1.6.1
